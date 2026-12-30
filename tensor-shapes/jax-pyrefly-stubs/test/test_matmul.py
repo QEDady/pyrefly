@@ -5,7 +5,7 @@
 
 from __future__ import annotations
 
-from typing import assert_type
+from typing import assert_type, TYPE_CHECKING
 
 import jax
 import jax.lax as lax
@@ -196,10 +196,18 @@ def test_function_matmul_rejects_mismatched_inner_dimension() -> None:
 
 
 def test_transpose_method() -> None:
+    scalar = jnp.array(1)
+    v = jnp.ones((3,))
     a = jnp.ones((3, 4))
     c = jnp.ones((2, 3, 4))
 
+    assert_shape(scalar.transpose().shape, ())
+    assert_shape(scalar.transpose(None).shape, ())
+    assert_shape(scalar.transpose(()).shape, ())
+    assert_shape(v.transpose(0).shape, (3,))
+    assert_shape(v.transpose(-1).shape, (3,))
     assert_shape(a.transpose().shape, (4, 3))
+    assert_shape(a.transpose(None).shape, (4, 3))
     assert_shape(a.transpose((1, 0)).shape, (4, 3))
     assert_shape(c.transpose((0, 2, 1)).shape, (2, 4, 3))
 
@@ -207,10 +215,46 @@ def test_transpose_method() -> None:
 def test_transpose_method_variadic_and_sequence_forms() -> None:
     c = jnp.ones((2, 3, 4))
 
-    # A variadic argument list cannot be captured as a `Flag`, and only a tuple
-    # is a `Flag` domain.
-    assert_shape(c.transpose(0, 2, 1).shape, IntTuple, runtime=(2, 4, 3))
+    assert_shape(c.transpose(0, 2, 1).shape, (2, 4, 3))
+    assert_shape(c.transpose(0, -1, 1).shape, (2, 4, 3))
+    assert_shape(c.transpose(2, 0, 1).shape, (4, 2, 3))
+    # Only a tuple is a `Flag` domain, so other axis sequences stay gradual.
     assert_shape(c.transpose([2, 0, 1]).shape, IntTuple, runtime=(4, 2, 3))
+    assert_shape(c.transpose(range(3)).shape, IntTuple, runtime=(2, 3, 4))
+
+
+def test_transpose_method_rejects_bad_variadic_axes() -> None:
+    c = jnp.ones((2, 3, 4))
+
+    assert_shape(c.transpose(1, 0, 2).shape, (3, 2, 4))
+    with assert_raises((TypeError, ValueError)):
+        # E: Cannot evaluate type-level shape DSL call: transpose axes must cover every dimension
+        c.transpose(1)
+    with assert_raises((TypeError, ValueError)):
+        # E: Cannot evaluate type-level shape DSL call: transpose axes must cover every dimension
+        c.transpose(0, 1)
+    with assert_raises((TypeError, ValueError)):
+        # E: Cannot evaluate type-level shape DSL call: duplicate axis
+        c.transpose(0, 0, 1)
+    with assert_raises((TypeError, ValueError)):
+        # E: Cannot evaluate type-level shape DSL call: axis out of bounds
+        c.transpose(0, 1, 3)
+
+
+if TYPE_CHECKING:
+
+    def check_transpose_method_symbolic_and_dynamic[A: IntVar, C: IntVar, D: IntVar](
+        x: jax.Array[[A, C, D]],
+        axes: tuple[int, int, int],
+        i: int,
+        j: int,
+        k: int,
+    ) -> None:
+        assert_type(x.transpose(0, 2, 1), jax.Array[[A, D, C]])
+        assert_type(x.transpose(0, -1, 1), jax.Array[[A, D, C]])
+        assert_type(x.transpose(None), jax.Array[[D, C, A]])
+        assert_type(x.transpose(axes), jax.Array[IntTuple])
+        assert_type(x.transpose(i, j, k), jax.Array[IntTuple])
 
 
 def test_transpose_rejects_non_sequence_and_wrong_length_axes() -> None:

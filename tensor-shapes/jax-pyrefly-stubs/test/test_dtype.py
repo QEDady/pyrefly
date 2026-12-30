@@ -234,6 +234,8 @@ def test_array_methods_preserve_and_transform_dtype() -> None:
     assert_type(x.mT, jax.Array[[3, 2], np.dtype[np.float32]])
     assert_type(x.reshape(3, 2), jax.Array[[3, 2], np.dtype[np.float32]])
     assert_type(x.transpose((1, 0)), jax.Array[[3, 2], np.dtype[np.float32]])
+    assert_type(x.transpose(1, 0), jax.Array[[3, 2], np.dtype[np.float32]])
+    assert_type(x.transpose(None), jax.Array[[3, 2], np.dtype[np.float32]])
     assert_type(x.ravel(), jax.Array[[6], np.dtype[np.float32]])
     assert_type(x.flatten(), jax.Array[[6], np.dtype[np.float32]])
     assert_type(x.swapaxes(0, 1), jax.Array[[3, 2], np.dtype[np.float32]])
