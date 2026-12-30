@@ -1294,6 +1294,18 @@ class Tensor[Shape: _Shape = _Shape](_TensorBase):
         ...
 
     @overload
+    def new_zeros[First: IntVar, Rest: IntTuple](
+        self,
+        size: _Int[First],
+        /,
+        *sizes: *Rest,
+        dtype: Any = None,
+        layout: Any = None,
+        device: Any = None,
+        requires_grad: builtins.bool = False,
+        pin_memory: builtins.bool = False,
+    ) -> Tensor[[First, *Rest]]: ...
+    @overload
     def new_zeros(
         self,
         size: builtins.int,
@@ -1329,6 +1341,18 @@ class Tensor[Shape: _Shape = _Shape](_TensorBase):
         requires_grad: builtins.bool = False,
         pin_memory: builtins.bool = False,
     ) -> Tensor: ...
+    @overload
+    def new_ones[First: IntVar, Rest: IntTuple](
+        self,
+        size: _Int[First],
+        /,
+        *sizes: *Rest,
+        dtype: Any = None,
+        layout: Any = None,
+        device: Any = None,
+        requires_grad: builtins.bool = False,
+        pin_memory: builtins.bool = False,
+    ) -> Tensor[[First, *Rest]]: ...
     @overload
     def new_ones(
         self,
@@ -1371,6 +1395,16 @@ class Tensor[Shape: _Shape = _Shape](_TensorBase):
         device: Any = None,
         requires_grad: builtins.bool = False,
     ) -> Tensor: ...
+    @overload
+    def new_empty[First: IntVar, Rest: IntTuple](
+        self,
+        size: _Int[First],
+        /,
+        *sizes: *Rest,
+        dtype: Any = None,
+        device: Any = None,
+        requires_grad: builtins.bool = False,
+    ) -> Tensor[[First, *Rest]]: ...
     @overload
     def new_empty(
         self,

@@ -66,7 +66,7 @@ def test_torch_module_types(value: torch.FloatTensor) -> None:
 
 def check_tensor_new_empty_size_tuple(tensor: Tensor) -> None:
     # Torch accepts a size tuple as well as varargs.
-    assert_type(tensor.new_empty(0, 3), Tensor)
+    assert_type(tensor.new_empty(0, 3), Tensor[[0, 3]])
     assert_type(tensor.new_empty((0, 3)), Tensor[[0, 3]])
     assert_type(tensor.new_empty((0,)), Tensor[[0]])
 

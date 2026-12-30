@@ -119,6 +119,18 @@ def test_tuple_factory_shapes() -> None:
     assert_shape(tensor.new_full((2, 3), 1.0).shape, (2, 3))
 
 
+def test_variadic_factory_shapes() -> None:
+    tensor = torch.zeros((2, 3))
+    assert_shape(tensor.new_zeros(4).shape, (4,))
+    assert_shape(tensor.new_zeros(2, 3, 4).shape, (2, 3, 4))
+    assert_shape(tensor.new_ones(0, 3).shape, (0, 3))
+    assert_shape(tensor.new_empty(2, 3).shape, (2, 3))
+    with assert_raises(TypeError):
+        tensor.new_ones()  # E: No matching overload found
+    with assert_raises(TypeError):
+        tensor.new_empty()  # E: No matching overload found
+
+
 def test_full_like_options() -> None:
     tensor = torch.zeros((2, 3))
     typed = torch.full_like(tensor, 1.0, dtype=torch.float64)
@@ -288,6 +300,14 @@ if TYPE_CHECKING:
         assert_type(torch.full_like(x, 2.5), Tensor[Shape])
         assert_type(torch.rand_like(x), Tensor[Shape])
         assert_type(torch.randn_like(x), Tensor[Shape])
+
+    def check_variadic_new_factories[N: IntVar](
+        x: Tensor, n: Int[N], dynamic: int
+    ) -> None:
+        assert_type(x.new_zeros(n, 3), Tensor[[N, 3]])
+        assert_type(x.new_ones(n), Tensor[[N]])
+        assert_type(x.new_empty(n, 3), Tensor[[N, 3]])
+        assert_type(x.new_zeros(dynamic, 3), Tensor[[int, 3]])
 
 
 def test_like_factories() -> None:
